@@ -6,6 +6,7 @@ import {
   updatePost,
   deletePost,
   getPostById,
+  likePost,
 } from '../services/posts.js'
 import { requireAuth } from '../middleware/jwt.js'
 export function postsRoutes(app) {
@@ -29,12 +30,27 @@ export function postsRoutes(app) {
       return res.status(500).end()
     }
   })
-  app.get('/api/v1/posts/:id', requireAuth, async (req, res) => {
+
+  app.post('/api/v1/posts/:id/like', requireAuth, async (req, res) => {
+    const { id } = req.params
+    if (!/^[a-f0-9]{24}$/i.test(id)) return res.sendStatus(404)
+
+    try {
+      const post = await likePost(req.auth.sub, id)
+      return res.sendStatus(post ? 204 : 404)
+    } catch (err) {
+      console.error('error liking post', err)
+      return res.sendStatus(500)
+    }
+  })
+
+  app.get('/api/v1/posts/:id', async (req, res) => {
     const { id } = req.params
     try {
       const post = await getPostById(id)
       if (post === null) return res.status(404).end()
-      return res.json(post)
+      const { likes, ...fields } = post.toObject()
+      return res.json({ ...fields, likeCount: likes?.length ?? 0 })
     } catch (err) {
       console.error('error getting post', err)
       return res.status(500).end()

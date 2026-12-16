@@ -21,7 +21,7 @@ export function Blog() {
       <br />
       <hr />
       <br />
-      <h1>Welcome to My Blog!</h1>
+      <h1>Welcome to Public Recipes!</h1>
       <CreatePost />
       <br />
       <br />
@@ -34,7 +34,7 @@ export function Blog() {
       />
       <br />
       <PostSorting
-        fields={['createdAt', 'updatedAt']}
+        fields={['createdAt', 'updatedAt', 'likeCount']}
         value={sortBy}
         onChange={(value) => setSortBy(value)}
         orderValue={sortOrder}
